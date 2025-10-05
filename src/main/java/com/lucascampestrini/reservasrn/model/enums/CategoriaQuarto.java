@@ -23,6 +23,12 @@
  */
 package com.lucascampestrini.reservasrn.model.enums;
 
+/**
+ * Categorias de quartos disponíveis no hotel.
+ *
+ * @author Lucas Campestrini
+ * @version 0.3.0
+ */
 public enum CategoriaQuarto {
 
     ECONOMICO,

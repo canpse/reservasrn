@@ -28,6 +28,12 @@ import java.time.LocalDate;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 import com.lucascampestrini.reservasrn.util.datastructure.ArvoreRB;
 
+/**
+ * Representa um quarto de hotel com sua categoria e agenda de reservas.
+ *
+ * @author Lucas Campestrini
+ * @version 0.3.0
+ */
 public class Quarto {
 
     private int numero;

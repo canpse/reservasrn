@@ -25,6 +25,12 @@ package com.lucascampestrini.reservasrn.model.domain;
 
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 
+/**
+ * Representa uma reserva de hotel com detalhes do cliente, quarto e datas.
+ *
+ * @author Lucas Campestrini
+ * @version 0.3.0
+ */
 public class Reserva {
 
     private String idCliente;

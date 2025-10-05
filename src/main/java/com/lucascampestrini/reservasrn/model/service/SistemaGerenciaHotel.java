@@ -30,8 +30,16 @@ import com.lucascampestrini.reservasrn.model.domain.Hotel;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
 
+/**
+ * Serviço para gerenciar hotéis, incluindo reservas, cancelamentos e
+ * relatórios.
+ *
+ * @author Lucas Campestrini
+ * @version 0.3.0
+ */
 public class SistemaGerenciaHotel {
 
+    @SuppressWarnings("unused")
     private Map<String, Hotel> hoteis;
 
     public void cadastrarReserva(String nomeHotel, Reserva novaReserva) {

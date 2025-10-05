@@ -27,6 +27,12 @@ import java.util.Map;
 
 import com.lucascampestrini.reservasrn.util.datastructure.ArvoreRB;
 
+/**
+ * Representa um hotel com seus quartos e reservas.
+ *
+ * @author Lucas Campestrini
+ * @version 0.3.0
+ */
 public class Hotel {
 
     private String nome;

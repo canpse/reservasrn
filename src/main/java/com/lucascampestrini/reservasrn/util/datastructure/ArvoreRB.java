@@ -23,6 +23,18 @@
  */
 package com.lucascampestrini.reservasrn.util.datastructure;
 
+/**
+ * Implementação de uma Árvore Rubro-Negra (Red-Black Tree). Uma árvore
+ * rubro-negra é uma árvore binária de busca auto-balanceada onde cada nó possui
+ * uma cor (vermelho ou preto) e segue regras específicas para garantir que o
+ * caminho mais longo da raiz até uma folha não seja mais do que o dobro do
+ * caminho mais curto, garantindo assim operações eficientes de inserção,
+ * remoção e busca. Esta foi feita para utilizar chaves genéricas que
+ * implementam Comparable mapeando para valores genéricos.
+ *
+ * @author Lucas Campestrini
+ * @version 0.3.0
+ */
 public class ArvoreRB<K extends Comparable<? super K>, V> {
 
 }
