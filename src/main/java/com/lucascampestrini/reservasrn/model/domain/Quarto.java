@@ -24,6 +24,7 @@
 package com.lucascampestrini.reservasrn.model.domain;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 import com.lucascampestrini.reservasrn.util.datastructure.ArvoreRB;
@@ -68,6 +69,42 @@ public class Quarto {
 
     public void setAgendaReservas(ArvoreRB<LocalDate, Reserva> agendaReservas) {
         this.agendaReservas = agendaReservas;
+    }
+
+    public void adicionarReservaNaAgenda(Reserva novaReserva) {
+        this.agendaReservas.inserir(novaReserva.getDataCheckIn(), novaReserva);
+    }
+
+    /**
+     * Verifica se o quarto está disponível para um determinado período.
+     *
+     * @param dataInicio A data de check-in desejada.
+     * @param dataFim    A data de check-out desejada.
+     * @return {@code true} se o quarto estiver disponível, {@code false} caso
+     *         contrário.
+     */
+    public boolean isDisponivel(LocalDate dataInicio, LocalDate dataFim) {
+        // Pega todas as reservas do quarto, já ordenadas por data de check-in.
+        List<Reserva> reservasOrdenadas = this.agendaReservas.getValoresEmOrdem();
+
+        for (Reserva reservaExistente : reservasOrdenadas) {
+            // Condição de parada otimizada: Se a próxima reserva já começa
+            // depois que a nossa termina, não precisamos mais procurar.
+            if (!reservaExistente.getDataCheckIn().isBefore(dataFim)) {
+                break; // Nenhuma reserva futura poderá colidir.
+            }
+
+            // A condição de conflito: a reserva existente termina DEPOIS do início da nova
+            // E
+            // a reserva existente começa ANTES do fim da nova.
+            if (reservaExistente.getDataCheckOut().isAfter(dataInicio) &&
+                    reservaExistente.getDataCheckIn().isBefore(dataFim)) {
+                return false; // Conflito encontrado!
+            }
+        }
+
+        // Se o loop terminar sem encontrar conflitos, o quarto está livre.
+        return true;
     }
 
 }

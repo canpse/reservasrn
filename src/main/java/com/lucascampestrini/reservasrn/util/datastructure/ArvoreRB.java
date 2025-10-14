@@ -23,6 +23,9 @@
  */
 package com.lucascampestrini.reservasrn.util.datastructure;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Implementação de uma Árvore Rubro-Negra (Red-Black Tree). Uma árvore
  * rubro-negra é uma árvore binária de busca auto-balanceada onde cada nó possui
@@ -332,6 +335,50 @@ public class ArvoreRB<K extends Comparable<? super K>, V> {
                     .append(node.cor)
                     .append(")\n");
             inOrderString(node.esquerdo, sb, depth + 1);
+        }
+    }
+
+    /**
+     * Encontra a maior chave na árvore que é menor ou igual à chave fornecida.
+     * 
+     * @param chave
+     * @return
+     */
+    public K floorKey(K chave) {
+        Nodo<K, V> atual = this.raiz;
+        Nodo<K, V> floor = null;
+
+        while (atual != nill) {
+            int cmp = chave.compareTo(atual.chave);
+            if (cmp == 0) {
+                return atual.chave;
+            } else if (cmp < 0) {
+                atual = atual.esquerdo;
+            } else {
+                floor = atual;
+                atual = atual.direito;
+            }
+        }
+
+        return (floor != null) ? floor.chave : null;
+    }
+
+    /**
+     * Retorna uma lista dos valores em ordem crescente das chaves.
+     * 
+     * @return lista de valores em ordem
+     */
+    public List<V> getValoresEmOrdem() {
+        List<V> valores = new ArrayList<>();
+        inOrderValores(this.raiz, valores);
+        return valores;
+    }
+
+    private void inOrderValores(Nodo<K, V> node, List<V> valores) {
+        if (node != nill) {
+            inOrderValores(node.esquerdo, valores);
+            valores.add(node.valor);
+            inOrderValores(node.direito, valores);
         }
     }
 

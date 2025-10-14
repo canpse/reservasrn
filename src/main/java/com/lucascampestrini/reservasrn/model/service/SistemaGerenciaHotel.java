@@ -29,6 +29,8 @@ import java.util.Map;
 import com.lucascampestrini.reservasrn.model.domain.Hotel;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
+import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
+import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoException;
 
 /**
  * Serviço para gerenciar hotéis, incluindo reservas, cancelamentos e
@@ -39,11 +41,35 @@ import com.lucascampestrini.reservasrn.model.domain.Reserva;
  */
 public class SistemaGerenciaHotel {
 
-    @SuppressWarnings("unused")
     private Map<String, Hotel> hoteis;
 
-    public void cadastrarReserva(String nomeHotel, Reserva novaReserva) {
-        throw new UnsupportedOperationException("Método não implementado");
+    /**
+     * Tenta cadastrar uma nova reserva em um hotel específico.
+     * 
+     * @param nomeHotel
+     * @param novaReserva
+     * @return {@code true} se a reserva foi cadastrada com sucesso,
+     *         {@code false} se o quarto não estava disponivel(conflito de datas)
+     */
+    public boolean cadastrarReserva(String nomeHotel, Reserva novaReserva)
+            throws HotelNaoEncontradoException, QuartoNaoEncontradoException {
+        Hotel hotel = hoteis.get(nomeHotel);
+        if (hotel == null) {
+            throw new HotelNaoEncontradoException(nomeHotel);
+        }
+
+        Quarto quarto = hoteis.get(nomeHotel).getQuartos().get(novaReserva.getNumeroQuarto());
+        if (quarto == null) {
+            throw new QuartoNaoEncontradoException(String.valueOf(novaReserva.getNumeroQuarto()));
+        }
+
+        if (!quarto.isDisponivel(novaReserva.getDataCheckIn(), novaReserva.getDataCheckOut())) {
+            return false;
+        }
+
+        quarto.adicionarReservaNaAgenda(novaReserva);
+        hotel.getReservasAtivasPorCliente().inserir(novaReserva.getIdCliente(), novaReserva);
+        return true;
     }
 
     public void cancelarReserva(String nomeHotel, String codigoReserva) {
@@ -62,7 +88,8 @@ public class SistemaGerenciaHotel {
         throw new UnsupportedOperationException("Método não implementado");
     }
 
-    public String gerarRelatorioOcupacao(String nomeHotel, java.time.LocalDate dataInicio, java.time.LocalDate dataFim) {
+    public String gerarRelatorioOcupacao(String nomeHotel, java.time.LocalDate dataInicio,
+            java.time.LocalDate dataFim) {
         throw new UnsupportedOperationException("Método não implementado");
     }
 
