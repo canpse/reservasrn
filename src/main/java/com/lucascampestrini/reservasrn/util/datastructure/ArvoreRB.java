@@ -157,12 +157,12 @@ public class ArvoreRB<K extends Comparable<? super K>, V> {
         this.raiz.cor = Cor.PRETO;
     }
 
-    public K buscar(K chave) {
+    public V buscar(K chave) {
         Nodo<K, V> atual = this.raiz;
         while (atual != nill) {
             int cmp = chave.compareTo(atual.chave);
             if (cmp == 0) {
-                return atual.chave;
+                return atual.valor;
             } else if (cmp < 0) {
                 atual = atual.esquerdo;
             } else {

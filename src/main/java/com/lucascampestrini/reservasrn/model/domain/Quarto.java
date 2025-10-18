@@ -42,7 +42,9 @@ public class Quarto {
     private ArvoreRB<LocalDate, Reserva> agendaReservas;
 
     public Quarto(int numero, CategoriaQuarto categoria) {
-        this(numero, categoria, new ArvoreRB<>());
+        this.numero = numero;
+        this.categoria = categoria;
+        this.agendaReservas = new ArvoreRB<>();
     }
 
     public Quarto(int numero, CategoriaQuarto categoria, ArvoreRB<LocalDate, Reserva> agendaReservas) {

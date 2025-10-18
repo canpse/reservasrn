@@ -23,12 +23,15 @@
  */
 package com.lucascampestrini.reservasrn.model.service;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.lucascampestrini.reservasrn.model.domain.Hotel;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
+import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
+import com.lucascampestrini.reservasrn.model.exception.ClienteNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoException;
 
@@ -42,6 +45,38 @@ import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoExcept
 public class SistemaGerenciaHotel {
 
     private Map<String, Hotel> hoteis;
+
+    public SistemaGerenciaHotel() {
+        this.hoteis = new HashMap<>();
+    }
+
+    /**
+     * Adiciona um novo hotel à rede.
+     * 
+     * @param nomeHotel O nome do novo hotel.
+     */
+    public void adicionarHotel(String nomeHotel) {
+        if (!hoteis.containsKey(nomeHotel)) {
+            hoteis.put(nomeHotel, new Hotel(nomeHotel));
+        }
+    }
+
+    /**
+     * Adiciona um novo quarto a um hotel existente.
+     * 
+     * @param nomeHotel    O nome do hotel.
+     * @param numeroQuarto O número do novo quarto.
+     * @param categoria    A categoria do novo quarto.
+     * @throws HotelNaoEncontradoException se o hotel não existir.
+     */
+    public void adicionarQuarto(String nomeHotel, int numeroQuarto, CategoriaQuarto categoria) {
+        Hotel hotel = hoteis.get(nomeHotel);
+        if (hotel == null) {
+            throw new HotelNaoEncontradoException(nomeHotel);
+        }
+        Quarto novoQuarto = new Quarto(numeroQuarto, categoria);
+        hotel.adicionarQuarto(novoQuarto);
+    }
 
     /**
      * Tenta cadastrar uma nova reserva em um hotel específico.
@@ -72,8 +107,19 @@ public class SistemaGerenciaHotel {
         return true;
     }
 
-    public void cancelarReserva(String nomeHotel, String codigoReserva) {
-        throw new UnsupportedOperationException("Método não implementado");
+    public Boolean cancelarReserva(String nomeHotel, String idCliente) {
+        Hotel hotel = hoteis.get(nomeHotel);
+        if (hotel == null) {
+            throw new HotelNaoEncontradoException(nomeHotel);
+        }
+        Reserva reserva = hotel.getReservasAtivasPorCliente().buscar(idCliente);
+        if (reserva == null) {
+            throw new ClienteNaoEncontradoException(idCliente);
+        }
+        hotel.getReservasAtivasPorCliente().remover(idCliente);
+        hotel.getHistoricoCancelamentos().inserir(idCliente, reserva);
+        hotel.getQuartos().get(reserva.getNumeroQuarto()).getAgendaReservas().remover(reserva.getDataCheckIn());
+        return true;
     }
 
     public List<Reserva> consultarReservaPorCliente(String nomeHotel, String idCliente) {

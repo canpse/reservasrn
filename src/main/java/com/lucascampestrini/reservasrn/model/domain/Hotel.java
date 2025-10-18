@@ -23,6 +23,7 @@
  */
 package com.lucascampestrini.reservasrn.model.domain;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import com.lucascampestrini.reservasrn.util.datastructure.ArvoreRB;
@@ -40,11 +41,19 @@ public class Hotel {
     private ArvoreRB<String, Reserva> reservasAtivasPorCliente;
     private ArvoreRB<String, Reserva> historicoCancelamentos;
 
-    public Hotel(String nome, Map<Integer, Quarto> quartos, ArvoreRB<String, Reserva> reservasAtivasPorCliente, ArvoreRB<String, Reserva> historicoCancelamentos) {
+    public Hotel(String nome, Map<Integer, Quarto> quartos, ArvoreRB<String, Reserva> reservasAtivasPorCliente,
+            ArvoreRB<String, Reserva> historicoCancelamentos) {
         this.nome = nome;
         this.quartos = quartos;
         this.reservasAtivasPorCliente = reservasAtivasPorCliente;
         this.historicoCancelamentos = historicoCancelamentos;
+    }
+
+    public Hotel(String nome) {
+        this.nome = nome;
+        this.quartos = new HashMap<>();
+        this.reservasAtivasPorCliente = new ArvoreRB<>();
+        this.historicoCancelamentos = new ArvoreRB<>();
     }
 
     public String getNome() {
@@ -61,6 +70,10 @@ public class Hotel {
 
     public void setQuartos(Map<Integer, Quarto> quartos) {
         this.quartos = quartos;
+    }
+
+    public void adicionarQuarto(Quarto quarto) {
+        this.quartos.put(quarto.getNumero(), quarto);
     }
 
     public ArvoreRB<String, Reserva> getReservasAtivasPorCliente() {
