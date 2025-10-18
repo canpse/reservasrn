@@ -41,6 +41,10 @@ public class Quarto {
     private CategoriaQuarto categoria;
     private ArvoreRB<LocalDate, Reserva> agendaReservas;
 
+    public Quarto(int numero, CategoriaQuarto categoria) {
+        this(numero, categoria, new ArvoreRB<>());
+    }
+
     public Quarto(int numero, CategoriaQuarto categoria, ArvoreRB<LocalDate, Reserva> agendaReservas) {
         this.numero = numero;
         this.categoria = categoria;
@@ -84,26 +88,19 @@ public class Quarto {
      *         contrário.
      */
     public boolean isDisponivel(LocalDate dataInicio, LocalDate dataFim) {
-        // Pega todas as reservas do quarto, já ordenadas por data de check-in.
         List<Reserva> reservasOrdenadas = this.agendaReservas.getValoresEmOrdem();
 
         for (Reserva reservaExistente : reservasOrdenadas) {
-            // Condição de parada otimizada: Se a próxima reserva já começa
-            // depois que a nossa termina, não precisamos mais procurar.
             if (!reservaExistente.getDataCheckIn().isBefore(dataFim)) {
-                break; // Nenhuma reserva futura poderá colidir.
+                break;
             }
 
-            // A condição de conflito: a reserva existente termina DEPOIS do início da nova
-            // E
-            // a reserva existente começa ANTES do fim da nova.
             if (reservaExistente.getDataCheckOut().isAfter(dataInicio) &&
                     reservaExistente.getDataCheckIn().isBefore(dataFim)) {
                 return false; // Conflito encontrado!
             }
         }
 
-        // Se o loop terminar sem encontrar conflitos, o quarto está livre.
         return true;
     }
 

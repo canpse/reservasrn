@@ -40,7 +40,8 @@ public class Reserva {
     private java.time.LocalDate dataCheckOut;
     private CategoriaQuarto categoria;
 
-    public Reserva(String idCliente, String nomeCliente, int numeroQuarto, java.time.LocalDate dataCheckIn, java.time.LocalDate dataCheckOut, CategoriaQuarto categoria) {
+    public Reserva(String idCliente, String nomeCliente, int numeroQuarto, java.time.LocalDate dataCheckIn,
+            java.time.LocalDate dataCheckOut, CategoriaQuarto categoria) {
         this.idCliente = idCliente;
         this.nomeCliente = nomeCliente;
         this.numeroQuarto = numeroQuarto;
