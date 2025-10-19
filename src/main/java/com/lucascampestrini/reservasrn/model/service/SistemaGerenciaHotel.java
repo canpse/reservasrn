@@ -24,9 +24,12 @@
 package com.lucascampestrini.reservasrn.model.service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import com.lucascampestrini.reservasrn.model.domain.Hotel;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
@@ -35,6 +38,7 @@ import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.ReservaNaoEncontradaException;
+import com.lucascampestrini.reservasrn.util.datastructure.ArvoreRB;
 
 /**
  * Serviço para gerenciar hotéis, incluindo reservas, cancelamentos e
@@ -180,8 +184,22 @@ public class SistemaGerenciaHotel {
         return quartosDisponiveis;
     }
 
-    public List<Quarto> listarQuartosPorCheckIn(String nomeHotel, java.time.LocalDate dataCheckIn) {
-        throw new UnsupportedOperationException("Método não implementado");
+    /**
+     * Lista as reservas ativas de um hotel ordenadas pela data de check-in.
+     * 
+     * @param nomeHotel
+     * @return
+     */
+    public List<Reserva> listarReservasPorCheckIn(String nomeHotel) {
+        if (!hoteis.containsKey(nomeHotel)) {
+            throw new HotelNaoEncontradoException(nomeHotel);
+        }
+        Hotel hotel = hoteis.get(nomeHotel);
+        List<Reserva> reservas = hotel.getReservasAtivasPorCliente().getValoresEmOrdem();
+        List<Reserva> reservasEmOrdemDeCheckin = reservas.stream()
+                .sorted(Comparator.comparing(Reserva::getDataCheckIn))
+                .collect(Collectors.toList());
+        return reservasEmOrdemDeCheckin;
     }
 
     public String gerarRelatorioOcupacao(String nomeHotel, java.time.LocalDate dataInicio,

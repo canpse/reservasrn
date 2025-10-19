@@ -248,4 +248,77 @@ class SistemaGerenciaHotelTest {
 		});
 	}
 
+	// ========================================================================
+	// TESTES PARA listarReservasPorCheckIn()
+	// ========================================================================
+
+	@Test
+	@DisplayName("Deve listar as reservas ordenadas por data de check-in, não por ordem de inserção")
+	void listarReservasPorCheckIn_OrdenacaoCorreta() {
+		// Arrange: Cadastra 3 reservas com datas de check-in fora de ordem
+
+		// Reserva 2: A do meio
+		Reserva reservaMeio = new Reserva("cliente2", "Meio", 101,
+				LocalDate.of(2025, 11, 15), LocalDate.of(2025, 11, 20), CategoriaQuarto.LUXO);
+		servico.cadastrarReserva(NOME_HOTEL_PADRAO, reservaMeio);
+
+		// Reserva 3: A última
+		Reserva reservaUltima = new Reserva("cliente3", "Ultimo", 202,
+				LocalDate.of(2025, 12, 1), LocalDate.of(2025, 12, 5), CategoriaQuarto.ECONOMICO);
+		servico.cadastrarReserva(NOME_HOTEL_PADRAO, reservaUltima);
+
+		// Reserva 1: A primeira
+		Reserva reservaPrimeira = new Reserva("cliente1", "Primeiro", 203,
+				LocalDate.of(2025, 10, 10), LocalDate.of(2025, 10, 15), CategoriaQuarto.ECONOMICO);
+		servico.cadastrarReserva(NOME_HOTEL_PADRAO, reservaPrimeira);
+
+		// Act
+		List<Reserva> resultado = servico.listarReservasPorCheckIn(NOME_HOTEL_PADRAO);
+
+		// Assert
+		assertNotNull(resultado);
+		assertEquals(4, resultado.size(), "A lista deve conter todas as 4 reservas cadastradas.");
+
+		// A verificação mais importante: a ordem das datas de check-in
+		assertEquals(LocalDate.of(2025, 10, 10), resultado.get(0).getDataCheckIn(),
+				"A primeira reserva da lista deve ser a mais antiga.");
+		assertEquals(LocalDate.of(2025, 11, 15), resultado.get(1).getDataCheckIn(),
+				"A segunda reserva da lista deve ser a do meio.");
+		assertEquals(LocalDate.of(2025, 12, 1), resultado.get(2).getDataCheckIn(),
+				"A última reserva da lista deve ser a mais recente.");
+
+		// Verificação extra da identidade do cliente para garantir que a reserva
+		// inteira está correta
+		assertEquals("cliente1", resultado.get(0).getIdCliente());
+		assertEquals("cliente2", resultado.get(1).getIdCliente());
+		assertEquals("cliente3", resultado.get(2).getIdCliente());
+	}
+
+	@Test
+	@DisplayName("Deve retornar uma lista vazia para um hotel sem reservas")
+	void listarReservasPorCheckIn_HotelSemReservas() {
+		// Arrange: Nosso @BeforeEach cria um hotel com quartos e com uma reserva vou
+		// cancelala
+		servico.cancelarReserva(NOME_HOTEL_PADRAO, "cliente.antigo");
+		// Act
+		List<Reserva> resultado = servico.listarReservasPorCheckIn(NOME_HOTEL_PADRAO);
+
+		// Assert
+		assertNotNull(resultado);
+		assertTrue(resultado.isEmpty(),
+				"A lista de reservas deve estar vazia para um hotel sem nenhuma reserva ativa.");
+	}
+
+	@Test
+	@DisplayName("Deve lançar HotelNaoEncontradoException para hotel inexistente")
+	void listarReservasPorCheckIn_HotelInexistente() {
+		// Arrange
+		String nomeHotelFantasma = "Hotel que não existe";
+
+		// Act & Assert
+		assertThrows(HotelNaoEncontradoException.class, () -> {
+			servico.listarReservasPorCheckIn(nomeHotelFantasma);
+		});
+	}
+
 }
