@@ -68,6 +68,10 @@ public class Hotel {
         return quartos;
     }
 
+    public Quarto getQuartoPorNumero(int numero) {
+        return this.quartos.get(numero);
+    }
+
     public void setQuartos(Map<Integer, Quarto> quartos) {
         this.quartos = quartos;
     }

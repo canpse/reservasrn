@@ -88,7 +88,7 @@ public class ArvoreRB<K extends Comparable<? super K>, V> {
         pivo.pai = f;
     }
 
-    public void inserir(K chave, V valor) {
+    public boolean inserir(K chave, V valor) {
         Nodo<K, V> novoNodo = new Nodo<>(chave, valor);
         novoNodo.esquerdo = nill;
         novoNodo.direito = nill;
@@ -116,6 +116,7 @@ public class ArvoreRB<K extends Comparable<? super K>, V> {
 
         novoNodo.cor = Cor.VERMELHO;
         balancearInsercao(novoNodo);
+        return true;
     }
 
     private void balancearInsercao(Nodo<K, V> z) {
@@ -197,7 +198,7 @@ public class ArvoreRB<K extends Comparable<? super K>, V> {
         return x;
     }
 
-    public void remover(K chave) {
+    public V remover(K chave) {
         Nodo<K, V> z = this.raiz;
         while (z != nill) {
             int cmp = chave.compareTo(z.chave);
@@ -211,8 +212,10 @@ public class ArvoreRB<K extends Comparable<? super K>, V> {
         }
 
         if (z == nill) {
-            return; // Chave não encontrada
+            return null; // Chave não encontrada
         }
+
+        V valorRemovido = z.valor;
 
         Nodo<K, V> y = z;
         Cor yOriginalCor = y.cor;
@@ -244,6 +247,7 @@ public class ArvoreRB<K extends Comparable<? super K>, V> {
         if (yOriginalCor == Cor.PRETO) {
             balancearRemocao(x);
         }
+        return valorRemovido;
     }
 
     private void balancearRemocao(Nodo<K, V> x) {

@@ -23,6 +23,7 @@
  */
 package com.lucascampestrini.reservasrn.model.service;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +32,9 @@ import com.lucascampestrini.reservasrn.model.domain.Hotel;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
-import com.lucascampestrini.reservasrn.model.exception.ClienteNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoException;
+import com.lucascampestrini.reservasrn.model.exception.ReservaNaoEncontradaException;
 
 /**
  * Serviço para gerenciar hotéis, incluindo reservas, cancelamentos e
@@ -59,6 +60,16 @@ public class SistemaGerenciaHotel {
         if (!hoteis.containsKey(nomeHotel)) {
             hoteis.put(nomeHotel, new Hotel(nomeHotel));
         }
+    }
+
+    /**
+     * Obtém uma cópia dos hotéis gerenciados pelo sistema.
+     * para testes unitarios
+     * 
+     * @return
+     */
+    public HashMap<String, Hotel> getHoteis() {
+        return new HashMap<>(hoteis);
     }
 
     /**
@@ -107,26 +118,44 @@ public class SistemaGerenciaHotel {
         return true;
     }
 
-    public Boolean cancelarReserva(String nomeHotel, String idCliente) {
+    public boolean cancelarReserva(String nomeHotel, String idCliente) throws HotelNaoEncontradoException,
+            ReservaNaoEncontradaException, QuartoNaoEncontradoException {
         Hotel hotel = hoteis.get(nomeHotel);
         if (hotel == null) {
             throw new HotelNaoEncontradoException(nomeHotel);
         }
-        Reserva reserva = hotel.getReservasAtivasPorCliente().buscar(idCliente);
-        if (reserva == null) {
-            throw new ClienteNaoEncontradoException(idCliente);
+        Reserva reservaCanceladaCliente = hotel
+                .getReservasAtivasPorCliente()
+                .remover(idCliente);
+        if (reservaCanceladaCliente == null) {
+            throw new ReservaNaoEncontradaException(idCliente);
         }
-        hotel.getReservasAtivasPorCliente().remover(idCliente);
-        hotel.getHistoricoCancelamentos().inserir(idCliente, reserva);
-        hotel.getQuartos().get(reserva.getNumeroQuarto()).getAgendaReservas().remover(reserva.getDataCheckIn());
-        return true;
+        Quarto quarto = hotel.getQuartoPorNumero(reservaCanceladaCliente.getNumeroQuarto());
+        if (quarto == null) {
+            hotel.getReservasAtivasPorCliente().inserir(idCliente, reservaCanceladaCliente);
+            throw new QuartoNaoEncontradoException(String.valueOf(reservaCanceladaCliente.getNumeroQuarto()));
+        }
+        Reserva reservaCanceladaQuarto = quarto.getAgendaReservas().remover(reservaCanceladaCliente.getDataCheckIn());
+        if (reservaCanceladaQuarto != null) {
+            hotel.getHistoricoCancelamentos().inserir(idCliente, reservaCanceladaCliente);
+            return true;
+        } else {
+            hotel.getReservasAtivasPorCliente().inserir(idCliente, reservaCanceladaCliente);
+            throw new IllegalStateException("Falha ao cancelar a reserva no quarto. Operarçao revertida");
+        }
     }
 
-    public List<Reserva> consultarReservaPorCliente(String nomeHotel, String idCliente) {
-        throw new UnsupportedOperationException("Método não implementado");
+    public Reserva consultarReservaPorCliente(String nomeHotel, String idCliente) {
+        Hotel hotel = hoteis.get(nomeHotel);
+        if (hotel == null) {
+            throw new HotelNaoEncontradoException(nomeHotel);
+        }
+        return hotel.getReservasAtivasPorCliente().buscar(idCliente);
     }
 
-    public List<Quarto> listarQuartosDisponiveis(String nomeHotel, java.time.LocalDate data) {
+    public List<Quarto> listarQuartosDisponiveis(String nomeHotel, java.time.LocalDate data,
+            CategoriaQuarto categoria) {
+
         throw new UnsupportedOperationException("Método não implementado");
     }
 
