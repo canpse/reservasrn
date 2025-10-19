@@ -1,36 +1,49 @@
-/*
- * MIT License
- *
- * Copyright (c) 2025 Lucas Campestrini
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
 package com.lucascampestrini.reservasrn;
 
+import com.lucascampestrini.reservasrn.controller.HotelController;
+import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
+import com.lucascampestrini.reservasrn.model.service.SistemaGerenciaHotel;
+import com.lucascampestrini.reservasrn.view.ConsoleView;
+
 /**
+ * Ponto de entrada principal da aplicação do Sistema de Gerenciamento de
+ * Reservas.
+ * Responsável por inicializar e conectar as camadas MVC (Raiz de Composição).
  *
- * @author canpse
+ * @author Lucas Campestrini
+ * @version 1.0.0
  */
 public class App {
 
     public static void main(String[] args) {
-        System.out.println("Hello, World!");
-    }
+        // --- 1. CRIAÇÃO DAS DEPENDÊNCIAS (A Raiz de Composição) ---
 
+        // Cria a instância única do nosso serviço (o "cérebro")
+        SistemaGerenciaHotel servico = new SistemaGerenciaHotel();
+
+        // Cria a instância única da nossa view
+        ConsoleView view = new ConsoleView();
+
+        // --- 2. SETUP DO "MUNDO" (Estado Inicial do Sistema) ---
+
+        // Vamos criar um hotel de exemplo com alguns quartos para que a aplicação já
+        // comece com dados.
+        String nomeHotelPrincipal = "Hotel Paradiso RB";
+        servico.adicionarHotel(nomeHotelPrincipal);
+
+        // Adiciona 5 quartos de categorias variadas
+        servico.adicionarQuarto(nomeHotelPrincipal, 101, CategoriaQuarto.LUXO);
+        servico.adicionarQuarto(nomeHotelPrincipal, 102, CategoriaQuarto.LUXO);
+        servico.adicionarQuarto(nomeHotelPrincipal, 201, CategoriaQuarto.ECONOMICO);
+        servico.adicionarQuarto(nomeHotelPrincipal, 202, CategoriaQuarto.ECONOMICO);
+        servico.adicionarQuarto(nomeHotelPrincipal, 301, CategoriaQuarto.SUITE);
+
+        // --- 3. INJEÇÃO DE DEPENDÊNCIA E INICIALIZAÇÃO ---
+
+        // Cria o controller, injetando o serviço e a view.
+        HotelController controller = new HotelController(servico, view);
+
+        // Inicia o loop principal da aplicação.
+        controller.iniciar();
+    }
 }
