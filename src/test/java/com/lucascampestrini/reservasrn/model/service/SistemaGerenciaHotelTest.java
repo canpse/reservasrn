@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
@@ -12,6 +13,7 @@ import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoExcept
 import com.lucascampestrini.reservasrn.model.exception.ReservaNaoEncontradaException;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Testes unitários para a classe de serviço SistemaGerenciaHotel.
@@ -30,6 +32,12 @@ class SistemaGerenciaHotelTest {
 	private final String ID_CLIENTE_PADRAO = "123.456.789-00";
 	private final int NUMERO_QUARTO_LUXO = 101;
 
+	private final LocalDate DATA_INICIO_OCUPADO = LocalDate.of(2025, 12, 10);
+	private final LocalDate DATA_FIM_OCUPADO = LocalDate.of(2025, 12, 20);
+
+	private final int NUMERO_QUARTO_ECONOMICO_OCUPADO = 202;
+	private final int NUMERO_QUARTO_ECONOMICO_LIVRE = 203;
+
 	/**
 	 * Configura um estado inicial limpo para cada teste.
 	 */
@@ -38,7 +46,12 @@ class SistemaGerenciaHotelTest {
 		servico = new SistemaGerenciaHotel();
 		servico.adicionarHotel(NOME_HOTEL_PADRAO);
 		servico.adicionarQuarto(NOME_HOTEL_PADRAO, NUMERO_QUARTO_LUXO, CategoriaQuarto.LUXO);
-		servico.adicionarQuarto(NOME_HOTEL_PADRAO, 202, CategoriaQuarto.ECONOMICO);
+		servico.adicionarQuarto(NOME_HOTEL_PADRAO, NUMERO_QUARTO_ECONOMICO_OCUPADO, CategoriaQuarto.ECONOMICO);
+		servico.adicionarQuarto(NOME_HOTEL_PADRAO, NUMERO_QUARTO_ECONOMICO_LIVRE, CategoriaQuarto.ECONOMICO);
+
+		Reserva reservaExistente = new Reserva("cliente.antigo", "Cliente Ocupado", NUMERO_QUARTO_ECONOMICO_OCUPADO,
+				DATA_INICIO_OCUPADO, DATA_FIM_OCUPADO, CategoriaQuarto.ECONOMICO);
+		servico.cadastrarReserva(NOME_HOTEL_PADRAO, reservaExistente);
 	}
 
 	/**
@@ -146,4 +159,93 @@ class SistemaGerenciaHotelTest {
 			servico.cancelarReserva(nomeHotelFantasma, ID_CLIENTE_PADRAO);
 		});
 	}
+
+	// ========================================================================
+	// TESTES PARA listarQuartosDisponiveis()
+	// ========================================================================
+
+	@Test
+	@DisplayName("Deve listar apenas quartos de LUXO disponíveis no período livre")
+	void listarQuartosDisponiveis_FiltroPorCategoriaComSucesso() {
+		// Arrange
+		LocalDate dataLivreInicio = LocalDate.of(2025, 11, 11);
+		LocalDate dataLivreFim = LocalDate.of(2025, 11, 15);
+
+		// Act
+		List<Quarto> disponiveis = servico.listarQuartosDisponiveis(NOME_HOTEL_PADRAO, dataLivreInicio, dataLivreFim,
+				CategoriaQuarto.LUXO);
+
+		// Assert
+		assertNotNull(disponiveis);
+		assertEquals(1, disponiveis.size(), "Deveria encontrar exatamente 1 quarto de luxo disponível.");
+		assertEquals(NUMERO_QUARTO_LUXO, disponiveis.get(0).getNumero());
+	}
+
+	@Test
+	@DisplayName("Deve listar TODOS os quartos disponíveis quando a categoria é null")
+	void listarQuartosDisponiveis_ComCategoriaNull() {
+		// Arrange
+		LocalDate dataLivreInicio = LocalDate.of(2025, 12, 11);
+		LocalDate dataLivreFim = LocalDate.of(2025, 12, 15);
+
+		// Act
+		List<Quarto> disponiveis = servico.listarQuartosDisponiveis(NOME_HOTEL_PADRAO, dataLivreInicio, dataLivreFim,
+				null);
+
+		// Assert
+		assertNotNull(disponiveis);
+		// Esperamos encontrar o de LUXO e o ECONOMICO_LIVRE. O ECONOMICO_OCUPADO não
+		// deve aparecer.
+		assertEquals(2, disponiveis.size(), "Deveria encontrar todos os 2 quartos disponíveis (1 Luxo, 1 Econômico).");
+	}
+
+	@Test
+	@DisplayName("Deve retornar uma lista vazia se a categoria solicitada está ocupada")
+	void listarQuartosDisponiveis_CategoriaOcupada() {
+		// Arrange: O quarto 202 (Econômico) está ocupado de 10/11 a 20/11.
+		// O quarto 203 (Econômico) está livre.
+
+		// Act: Procurando por quartos ECONÔMICOS em um período que conflita com a
+		// reserva do 202.
+		List<Quarto> disponiveis = servico.listarQuartosDisponiveis(NOME_HOTEL_PADRAO,
+				DATA_INICIO_OCUPADO.plusDays(1),
+				DATA_FIM_OCUPADO.minusDays(1),
+				CategoriaQuarto.ECONOMICO);
+
+		// Assert
+		assertNotNull(disponiveis);
+		// Deveria encontrar apenas o quarto 203, pois o 202 está ocupado.
+		assertEquals(1, disponiveis.size(), "Deveria encontrar apenas o quarto econômico livre.");
+		assertEquals(NUMERO_QUARTO_ECONOMICO_LIVRE, disponiveis.get(0).getNumero());
+	}
+
+	@Test
+	@DisplayName("Deve retornar uma lista vazia se todos os quartos da categoria estão ocupados")
+	void listarQuartosDisponiveis_TodaCategoriaOcupada() {
+		// Arrange: Adiciona uma reserva também no quarto de luxo.
+		Reserva reservaLuxo = new Reserva("cliente.luxo", "Cliente Rico", NUMERO_QUARTO_LUXO,
+				DATA_INICIO_OCUPADO, DATA_FIM_OCUPADO, CategoriaQuarto.LUXO);
+		servico.cadastrarReserva(NOME_HOTEL_PADRAO, reservaLuxo);
+
+		// Act: Procura por quartos de LUXO no período agora ocupado.
+		List<Quarto> disponiveis = servico.listarQuartosDisponiveis(NOME_HOTEL_PADRAO, DATA_INICIO_OCUPADO,
+				DATA_FIM_OCUPADO, CategoriaQuarto.LUXO);
+
+		// Assert
+		assertNotNull(disponiveis);
+		assertTrue(disponiveis.isEmpty(), "A lista deveria estar vazia, pois o único quarto de luxo está ocupado.");
+	}
+
+	@Test
+	@DisplayName("Deve lançar HotelNaoEncontradoException para hotel inexistente")
+	void listarQuartosDisponiveis_HotelInexistente() {
+		// Arrange
+		String nomeHotelFantasma = "Hotel que não existe";
+
+		// Act & Assert
+		assertThrows(HotelNaoEncontradoException.class, () -> {
+			servico.listarQuartosDisponiveis(nomeHotelFantasma, LocalDate.now(), LocalDate.now().plusDays(1), null);
+		});
+	}
+
 }

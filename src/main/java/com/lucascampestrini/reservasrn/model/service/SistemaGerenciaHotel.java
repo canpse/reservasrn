@@ -153,10 +153,31 @@ public class SistemaGerenciaHotel {
         return hotel.getReservasAtivasPorCliente().buscar(idCliente);
     }
 
-    public List<Quarto> listarQuartosDisponiveis(String nomeHotel, java.time.LocalDate data,
-            CategoriaQuarto categoria) {
-
-        throw new UnsupportedOperationException("Método não implementado");
+    /**
+     * Lista os quartos disponíveis em um hotel para o período e categoria
+     * 
+     * @param nomeHotel
+     * @param dataCheckIn
+     * @param dataCheckOut
+     * @param categoria    (opcional, pode ser null)
+     * @return
+     * @throws HotelNaoEncontradoException
+     */
+    public List<Quarto> listarQuartosDisponiveis(String nomeHotel, java.time.LocalDate dataCheckIn,
+            java.time.LocalDate dataCheckOut,
+            CategoriaQuarto categoria) throws HotelNaoEncontradoException {
+        if (!hoteis.containsKey(nomeHotel)) {
+            throw new HotelNaoEncontradoException(nomeHotel);
+        }
+        Map<Integer, Quarto> quartosHotel = hoteis.get(nomeHotel).getQuartos();
+        List<Quarto> quartosDisponiveis = new ArrayList<>();
+        for (Quarto quarto : quartosHotel.values()) {
+            boolean categoriaCorresponde = (categoria == null) || (quarto.getCategoria() == categoria);
+            if (categoriaCorresponde && quarto.isDisponivel(dataCheckIn, dataCheckOut)) {
+                quartosDisponiveis.add(quarto);
+            }
+        }
+        return quartosDisponiveis;
     }
 
     public List<Quarto> listarQuartosPorCheckIn(String nomeHotel, java.time.LocalDate dataCheckIn) {
