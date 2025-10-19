@@ -23,6 +23,8 @@
  */
 package com.lucascampestrini.reservasrn.model.domain;
 
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -96,4 +98,16 @@ public class Hotel {
         this.historicoCancelamentos = historicoCancelamentos;
     }
 
+    public int getNumeroTotalDeQuartos() {
+        return this.quartos.size();
+    }
+
+    public long getQuartosOcupadosEmData(LocalDate data) {
+        Collection<Reserva> reservasAtivas = this.getReservasAtivasPorCliente().getValoresEmOrdem();
+
+        long numeroQuartosOcupados = reservasAtivas.stream()
+                .filter(reserva -> !data.isBefore(reserva.getDataCheckIn()) && data.isBefore(reserva.getDataCheckOut()))
+                .count();
+        return numeroQuartosOcupados;
+    }
 }

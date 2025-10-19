@@ -23,7 +23,9 @@
  */
 package com.lucascampestrini.reservasrn.model.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -209,6 +211,15 @@ public class SistemaGerenciaHotel {
 
     public boolean verificarAlertaOcupacao(String nomeHotel, double limiteOcupacao) {
         throw new UnsupportedOperationException("Método não implementado");
+    }
+
+    private long getQuartosOcupadosEmData(Hotel hotel, LocalDate data) {
+        Collection<Reserva> reservasAtivas = hotel.getReservasAtivasPorCliente().getValoresEmOrdem();
+
+        long numeroQuartosOcupados = reservasAtivas.stream()
+                .filter(reserva -> !data.isBefore(reserva.getDataCheckIn()) && data.isBefore(reserva.getDataCheckOut()))
+                .count();
+        return numeroQuartosOcupados;
     }
 
 }

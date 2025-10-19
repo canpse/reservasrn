@@ -386,4 +386,8 @@ public class ArvoreRB<K extends Comparable<? super K>, V> {
         }
     }
 
+    public long size() {
+        return getValoresEmOrdem().size();
+    }
+
 }
