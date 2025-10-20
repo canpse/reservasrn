@@ -160,6 +160,47 @@ public class ConsoleView {
     }
 
     /**
+     * Pede ao usuário o CPF do cliente para o cancelamento da reserva.
+     * 
+     * @return O CPF informado pelo usuário.
+     */
+    public String lerIdClienteParaCancelamento() {
+        System.out.println("\n--- CANCELAMENTO DE RESERVA ---");
+        return lerString("Digite o CPF do cliente da reserva a ser cancelada: ");
+    }
+
+    /**
+     * Pede uma confirmação (S/N) ao usuário.
+     * 
+     * @param mensagem A pergunta a ser exibida.
+     * @return true se o usuário digitar 'S' (ou 's'), false caso contrário.
+     */
+    public boolean lerConfirmacao(String mensagem) {
+        String resposta = lerString(mensagem + " [S/N]: ").trim().toUpperCase();
+        return resposta.equals("S");
+    }
+
+    /**
+     * Exibe os detalhes formatados de um único objeto Reserva.
+     * 
+     * @param reserva A reserva a ser exibida.
+     */
+    public void exibirDetalhesReserva(Reserva reserva) {
+        if (reserva == null) {
+            exibirMensagem("Nenhuma reserva para exibir.");
+            return;
+        }
+        System.out.println("-------------------------------------");
+        System.out.println("Detalhes da Reserva:");
+        System.out.println("  Cliente: " + reserva.getNomeCliente());
+        System.out.println("  CPF: " + reserva.getIdCliente());
+        System.out.println("  Quarto Nº: " + reserva.getNumeroQuarto());
+        System.out.println("  Check-in: " + reserva.getDataCheckIn().format(formatadorDeData));
+        System.out.println("  Check-out: " + reserva.getDataCheckOut().format(formatadorDeData));
+        System.out.println("-------------------------------------");
+    }
+
+    /**
      * Guia o usuário pelo fluxo inteligente de cadastro de reserva.
      */
     public void guiarFluxoDeCadastro() {

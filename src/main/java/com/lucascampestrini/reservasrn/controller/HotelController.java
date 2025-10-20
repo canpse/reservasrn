@@ -11,6 +11,7 @@ import com.lucascampestrini.reservasrn.model.domain.Reserva;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoException;
+import com.lucascampestrini.reservasrn.model.exception.ReservaNaoEncontradaException;
 
 /**
  * Orquestra o fluxo da aplicação, conectando a View (entrada do usuário)
@@ -67,8 +68,7 @@ public class HotelController {
                 processarCadastroReserva();
                 break;
             case 3:
-                view.exibirMensagem("\n[Funcionalidade 'Cancelar Reserva' a ser implementada]");
-                // Futuramente chamará: processarCancelamentoReserva();
+                processarCancelamentoReserva();
                 break;
             case 4:
                 view.exibirMensagem("\n[Funcionalidade 'Consultar Reserva' a ser implementada]");
@@ -133,6 +133,52 @@ public class HotelController {
             view.exibirMensagemErro("Erro de sistema: " + e.getMessage());
         } catch (Exception e) {
             view.exibirMensagemErro("Ocorreu um erro inesperado. Por favor, tente novamente.");
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Orquestra o fluxo de cancelamento de uma reserva.
+     */
+    private void processarCancelamentoReserva() {
+        try {
+            // 1. Pede o identificador da reserva (CPF) para a View
+            String idCliente = view.lerIdClienteParaCancelamento();
+
+            // 1.1 (Melhoria de UX): Consulta a reserva primeiro para mostrar ao usuário o
+            // que ele está cancelando.
+            Reserva reservaParaCancelar = servico.consultarReservaPorCliente(NOME_HOTEL_PADRAO, idCliente);
+
+            // A exceção de 'reserva não encontrada' será pega pelo bloco catch, então aqui
+            // só precisamos continuar.
+
+            view.exibirMensagem("\nReserva encontrada:");
+            // Precisaremos de um método na View para exibir os detalhes de uma reserva!
+            view.exibirDetalhesReserva(reservaParaCancelar);
+
+            // 2. Pede confirmação
+            boolean confirmado = view.lerConfirmacao("Tem certeza que deseja cancelar esta reserva?");
+
+            if (confirmado) {
+                // 3. Chama a lógica de negócio no Serviço
+                boolean sucesso = servico.cancelarReserva(NOME_HOTEL_PADRAO, idCliente);
+
+                // 4. Exibe o resultado final
+                if (sucesso) {
+                    view.exibirMensagemSucesso("Reserva cancelada com sucesso.");
+                } else {
+                    // Este 'else' é teoricamente inalcançável por causa das exceções, mas é uma boa
+                    // prática.
+                    view.exibirMensagemErro("Não foi possível cancelar a reserva.");
+                }
+            } else {
+                view.exibirMensagem("Operação de cancelamento abortada pelo usuário.");
+            }
+
+        } catch (ReservaNaoEncontradaException e) {
+            view.exibirMensagemErro("Nenhuma reserva ativa encontrada para o CPF informado.");
+        } catch (Exception e) {
+            view.exibirMensagemErro("Ocorreu um erro inesperado durante o cancelamento.");
             e.printStackTrace();
         }
     }
