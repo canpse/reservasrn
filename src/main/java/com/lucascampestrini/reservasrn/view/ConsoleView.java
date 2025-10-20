@@ -5,7 +5,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
-
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
@@ -180,6 +179,11 @@ public class ConsoleView {
         return resposta.equals("S");
     }
 
+    public String lerIdClienteParaConsulta() {
+        System.out.println("\n--- CONSULTAR RESERVA POR CLIENTE ---");
+        return lerString("Digite o CPF do cliente: ");
+    }
+
     /**
      * Exibe os detalhes formatados de um único objeto Reserva.
      * 
@@ -198,6 +202,24 @@ public class ConsoleView {
         System.out.println("  Check-in: " + reserva.getDataCheckIn().format(formatadorDeData));
         System.out.println("  Check-out: " + reserva.getDataCheckOut().format(formatadorDeData));
         System.out.println("-------------------------------------");
+    }
+
+    /**
+     * Exibe uma lista de reservas de forma formatada.
+     * 
+     * @param reservas A lista de reservas a ser exibida.
+     * @param titulo   O título a ser exibido acima da lista.
+     */
+    public void exibirListaReservas(List<Reserva> reservas, String titulo) {
+        System.out.println("\n--- " + titulo.toUpperCase() + " ---");
+        if (reservas == null || reservas.isEmpty()) {
+            System.out.println("Nenhuma reserva encontrada.");
+            return;
+        }
+
+        for (Reserva reserva : reservas) {
+            exibirDetalhesReserva(reserva);
+        }
     }
 
     /**

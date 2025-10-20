@@ -61,8 +61,7 @@ public class HotelController {
     private void processarOpcao(int opcao) {
         switch (opcao) {
             case 1:
-                view.exibirMensagem("\n[Funcionalidade 'Listar Quartos Disponíveis' a ser implementada]");
-                // Futuramente chamará: processarListagemQuartosDisponiveis();
+                processarListagemQuartosDisponiveis();
                 break;
             case 2:
                 processarCadastroReserva();
@@ -71,12 +70,10 @@ public class HotelController {
                 processarCancelamentoReserva();
                 break;
             case 4:
-                view.exibirMensagem("\n[Funcionalidade 'Consultar Reserva' a ser implementada]");
-                // Futuramente chamará: processarConsultaPorCliente();
+                processarConsultaPorCliente();
                 break;
             case 5:
-                view.exibirMensagem("\n[Funcionalidade 'Listar Todas as Reservas' a ser implementada]");
-                // Futuramente chamará: processarListagemReservasPorCheckin();
+                processarListagemReservasPorCheckin();
                 break;
             case 6:
                 view.exibirMensagem("\n[Funcionalidade 'Gerar Relatório' a ser implementada]");
@@ -182,4 +179,55 @@ public class HotelController {
             e.printStackTrace();
         }
     }
+
+    private void processarConsultaPorCliente() {
+        try {
+            String idCliente = view.lerIdClienteParaConsulta();
+            Reserva reserva = servico.consultarReservaPorCliente(NOME_HOTEL_PADRAO, idCliente);
+
+            if (reserva != null) {
+                view.exibirDetalhesReserva(reserva);
+            } else {
+                view.exibirMensagem("Nenhuma reserva ativa encontrada para o CPF informado.");
+            }
+
+        } catch (Exception e) {
+            view.exibirMensagemErro("Ocorreu um erro inesperado durante a consulta.");
+            e.printStackTrace();
+        }
+    }
+
+    private void processarListagemQuartosDisponiveis() {
+        try {
+            System.out.println("\n--- LISTAR QUARTOS DISPONÍVEIS ---");
+            LocalDate dataCheckIn = view.lerData("Digite a data de Check-in (dd/mm/aaaa): ");
+            LocalDate dataCheckOut = view.lerData("Digite a data de Check-out (dd/mm/aaaa): ");
+
+            // Pergunta se o usuário quer filtrar por categoria
+            String respostaFiltro = view.lerString("Deseja filtrar por categoria? [S/N]: ").toUpperCase();
+            CategoriaQuarto categoria = null;
+            if (respostaFiltro.equals("S")) {
+                categoria = view.lerCategoriaQuarto();
+            }
+
+            List<Quarto> quartos = servico.listarQuartosDisponiveis(NOME_HOTEL_PADRAO, dataCheckIn, dataCheckOut,
+                    categoria);
+            view.exibirQuartosDisponiveis(quartos);
+
+        } catch (Exception e) {
+            view.exibirMensagemErro("Ocorreu um erro inesperado durante a listagem.");
+            e.printStackTrace();
+        }
+    }
+
+    private void processarListagemReservasPorCheckin() {
+        try {
+            List<Reserva> reservas = servico.listarReservasPorCheckIn(NOME_HOTEL_PADRAO);
+            view.exibirListaReservas(reservas, "TODAS AS RESERVAS ATIVAS (ORDENADAS POR CHECK-IN)");
+        } catch (Exception e) {
+            view.exibirMensagemErro("Ocorreu um erro inesperado durante a listagem.");
+            e.printStackTrace();
+        }
+    }
+
 }
