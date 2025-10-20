@@ -57,7 +57,7 @@ O sistema foi projetado com base em princípios de engenharia de software para g
 
 1.  **Clonar o repositório:**
     ```bash
-    git clone https://github.com/canpse/reservasrn
+    git clone https://github.com/canpse/reservasrn.git
     cd reservasrn
     ```
 
