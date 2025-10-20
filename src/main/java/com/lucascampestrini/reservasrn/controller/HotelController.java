@@ -5,7 +5,9 @@ import com.lucascampestrini.reservasrn.view.ConsoleView;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
+import com.lucascampestrini.reservasrn.model.domain.OcupacaoDiaria;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
@@ -122,6 +124,13 @@ public class HotelController {
             if (sucesso) {
                 view.exibirMensagemSucesso(
                         "Reserva confirmada com sucesso para o quarto " + numeroQuartoEscolhido + "!");
+
+                view.exibirMensagem("\nCalculando impacto na ocupação do hotel...");
+                Map<LocalDate, OcupacaoDiaria> ocupacao = servico.calcularOcupacaoPorPeriodo(
+                        NOME_HOTEL_PADRAO,
+                        novaReserva.getDataCheckIn(),
+                        novaReserva.getDataCheckOut());
+                view.exibirOcupacaoDiaria(ocupacao);
             } else {
                 view.exibirMensagemErro(
                         "Não foi possível confirmar a reserva. O quarto pode ter sido ocupado. Por favor, tente novamente.");

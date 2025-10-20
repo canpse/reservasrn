@@ -28,12 +28,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 import com.lucascampestrini.reservasrn.model.domain.Hotel;
+import com.lucascampestrini.reservasrn.model.domain.OcupacaoDiaria;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Relatorio;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
@@ -53,6 +55,7 @@ import com.lucascampestrini.reservasrn.util.datastructure.ArvoreRB;
 public class SistemaGerenciaHotel {
 
     private Map<String, Hotel> hoteis;
+    private static final double LIMITE_ALERTA_OCUPACAO = 0.90; // 90%
 
     public SistemaGerenciaHotel() {
         this.hoteis = new HashMap<>();
@@ -123,6 +126,33 @@ public class SistemaGerenciaHotel {
         quarto.adicionarReservaNaAgenda(novaReserva);
         hotel.getReservasAtivasPorCliente().inserir(novaReserva.getIdCliente(), novaReserva);
         return true;
+    }
+
+    /**
+     * Calcula os dados de ocupação diária para um determinado período.
+     * 
+     * @return Um Map onde a chave é a data e o valor é um objeto OcupacaoDiaria.
+     */
+    public Map<LocalDate, OcupacaoDiaria> calcularOcupacaoPorPeriodo(String nomeHotel, LocalDate dataInicio,
+            LocalDate dataFim) {
+        Hotel hotel = hoteis.get(nomeHotel);
+        if (hotel == null) {
+            throw new HotelNaoEncontradoException(nomeHotel);
+        }
+
+        Map<LocalDate, OcupacaoDiaria> ocupacaoDiaria = new LinkedHashMap<>();
+        int totalQuartos = hotel.getNumeroTotalDeQuartos();
+
+        if (totalQuartos == 0) {
+            return ocupacaoDiaria;
+        }
+
+        for (LocalDate data = dataInicio; data.isBefore(dataFim); data = data.plusDays(1)) {
+            long ocupados = getQuartosOcupadosEmData(hotel, data);
+            ocupacaoDiaria.put(data, new OcupacaoDiaria(ocupados, totalQuartos));
+        }
+
+        return ocupacaoDiaria;
     }
 
     public boolean cancelarReserva(String nomeHotel, String idCliente) throws HotelNaoEncontradoException,

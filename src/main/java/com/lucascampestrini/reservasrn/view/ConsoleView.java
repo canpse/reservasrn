@@ -4,7 +4,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
+
+import com.lucascampestrini.reservasrn.model.domain.OcupacaoDiaria;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
@@ -269,6 +272,48 @@ public class ConsoleView {
         }
 
         System.out.println("---------------------------\n");
+    }
+
+    public void exibirTaxasDeOcupacao(Map<LocalDate, Double> taxas) {
+        System.out.println("--- Taxa de Ocupação para o Período da Reserva ---");
+
+        // Define o limite para destacar visualmente
+        final double LIMITE_ALERTA = 0.90;
+
+        for (Entry<LocalDate, Double> entry : taxas.entrySet()) {
+            LocalDate data = entry.getKey();
+            Double taxa = entry.getValue();
+            double taxaPercentual = taxa * 100;
+
+            // Formata a saída e adiciona um ALERTA visual se a taxa for alta
+            String alerta = (taxa >= LIMITE_ALERTA) ? " << ALERTA: OCUPAÇÃO ALTA!" : "";
+            System.out.printf("  - Data: %s | Ocupação: %.0f%%%s\n",
+                    data.format(formatadorDeData),
+                    taxaPercentual,
+                    alerta);
+        }
+        System.out.println("-------------------------------------------------");
+    }
+
+    public void exibirOcupacaoDiaria(Map<LocalDate, OcupacaoDiaria> ocupacao) {
+        System.out.println("--- Ocupação para o Período da Reserva ---");
+
+        final double LIMITE_ALERTA = 0.90;
+
+        for (Entry<LocalDate, OcupacaoDiaria> entry : ocupacao.entrySet()) {
+            LocalDate data = entry.getKey();
+            OcupacaoDiaria dadosOcupacao = entry.getValue();
+
+            String alerta = (dadosOcupacao.getTaxa() >= LIMITE_ALERTA) ? " << ALERTA: OCUPAÇÃO ALTA!" : "";
+
+            System.out.printf("  - Data: %s | Ocupação: %d / %d quartos (%.0f%%)%s\n",
+                    data.format(formatadorDeData),
+                    dadosOcupacao.quartosOcupados(),
+                    dadosOcupacao.totalQuartos(),
+                    dadosOcupacao.getTaxa() * 100,
+                    alerta);
+        }
+        System.out.println("------------------------------------------");
     }
 
 }
