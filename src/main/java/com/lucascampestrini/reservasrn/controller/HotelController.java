@@ -3,6 +3,15 @@ package com.lucascampestrini.reservasrn.controller;
 import com.lucascampestrini.reservasrn.model.service.SistemaGerenciaHotel;
 import com.lucascampestrini.reservasrn.view.ConsoleView;
 
+import java.time.LocalDate;
+import java.util.List;
+
+import com.lucascampestrini.reservasrn.model.domain.Quarto;
+import com.lucascampestrini.reservasrn.model.domain.Reserva;
+import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
+import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
+import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoException;
+
 /**
  * Orquestra o fluxo da aplicação, conectando a View (entrada do usuário)
  * com o Model/Service (lógica de negócio).
@@ -14,6 +23,7 @@ public class HotelController {
 
     private final SistemaGerenciaHotel servico;
     private final ConsoleView view;
+    private final String NOME_HOTEL_PADRAO = "Hotel Paradiso RB";
 
     /**
      * Construtor que implementa a Injeção de Dependência.
@@ -54,8 +64,7 @@ public class HotelController {
                 // Futuramente chamará: processarListagemQuartosDisponiveis();
                 break;
             case 2:
-                view.exibirMensagem("\n[Funcionalidade 'Cadastrar Nova Reserva' a ser implementada]");
-                // Futuramente chamará: processarCadastroReserva();
+                processarCadastroReserva();
                 break;
             case 3:
                 view.exibirMensagem("\n[Funcionalidade 'Cancelar Reserva' a ser implementada]");
@@ -82,4 +91,49 @@ public class HotelController {
         }
     }
 
+    /**
+     * Orquestra o fluxo interativo e inteligente de cadastro de uma nova reserva.
+     */
+    private void processarCadastroReserva() {
+        view.guiarFluxoDeCadastro();
+
+        try {
+            LocalDate dataCheckIn = view.lerData("Digite a data de Check-in (dd/mm/aaaa): ");
+            LocalDate dataCheckOut = view.lerData("Digite a data de Check-out (dd/mm/aaaa): ");
+            CategoriaQuarto categoria = view.lerCategoriaQuarto();
+
+            List<Quarto> quartosDisponiveis = servico.listarQuartosDisponiveis(NOME_HOTEL_PADRAO, dataCheckIn,
+                    dataCheckOut, categoria);
+
+            view.exibirQuartosDisponiveis(quartosDisponiveis);
+
+            if (quartosDisponiveis.isEmpty()) {
+                view.exibirMensagem("Tente um período ou categoria diferente.");
+                return; // Volta para o menu principal
+            }
+
+            int numeroQuartoEscolhido = view.lerInteiro("Digite o número do quarto desejado: ");
+            String idCliente = view.lerString("Digite o CPF do cliente: ");
+            String nomeCliente = view.lerString("Digite o nome do cliente: ");
+
+            Reserva novaReserva = new Reserva(idCliente, nomeCliente, numeroQuartoEscolhido, dataCheckIn, dataCheckOut,
+                    categoria);
+
+            boolean sucesso = servico.cadastrarReserva(NOME_HOTEL_PADRAO, novaReserva);
+
+            if (sucesso) {
+                view.exibirMensagemSucesso(
+                        "Reserva confirmada com sucesso para o quarto " + numeroQuartoEscolhido + "!");
+            } else {
+                view.exibirMensagemErro(
+                        "Não foi possível confirmar a reserva. O quarto pode ter sido ocupado. Por favor, tente novamente.");
+            }
+
+        } catch (HotelNaoEncontradoException | QuartoNaoEncontradoException e) {
+            view.exibirMensagemErro("Erro de sistema: " + e.getMessage());
+        } catch (Exception e) {
+            view.exibirMensagemErro("Ocorreu um erro inesperado. Por favor, tente novamente.");
+            e.printStackTrace();
+        }
+    }
 }

@@ -1,6 +1,14 @@
 package com.lucascampestrini.reservasrn.view;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Scanner;
+
+import com.lucascampestrini.reservasrn.model.domain.Quarto;
+import com.lucascampestrini.reservasrn.model.domain.Reserva;
+import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 
 /**
  * Responsável por toda a interação de entrada e saída com o usuário via
@@ -13,6 +21,8 @@ public class ConsoleView {
 
     // Um único Scanner para toda a aplicação, para evitar problemas de fluxo.
     private final Scanner scanner;
+
+    private final DateTimeFormatter formatadorDeData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public ConsoleView() {
         this.scanner = new Scanner(System.in);
@@ -64,4 +74,105 @@ public class ConsoleView {
     public void fecharScanner() {
         scanner.close();
     }
+
+    /**
+     * Guia o usuário para inserir todos os dados de uma nova reserva.
+     * 
+     * @return Um objeto Reserva preenchido com os dados do usuário.
+     */
+    public Reserva lerDadosNovaReserva() {
+        System.out.println("\n--- CADASTRO DE NOVA RESERVA ---");
+        String idCliente = lerString("Digite o CPF do cliente: ");
+        String nomeCliente = lerString("Digite o nome do cliente: ");
+        int numeroQuarto = lerInteiro("Digite o número do quarto: ");
+        LocalDate dataCheckIn = lerData("Digite a data de Check-in (dd/mm/aaaa): ");
+        LocalDate dataCheckOut = lerData("Digite a data de Check-out (dd/mm/aaaa): ");
+        CategoriaQuarto categoria = lerCategoriaQuarto();
+
+        return new Reserva(idCliente, nomeCliente, numeroQuarto, dataCheckIn, dataCheckOut, categoria);
+    }
+
+    public String lerString(String mensagem) {
+        System.out.print(mensagem);
+        return scanner.nextLine();
+    }
+
+    public int lerInteiro(String mensagem) {
+        while (true) {
+            try {
+                System.out.print(mensagem);
+                return Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.err.println("Entrada inválida. Por favor, digite um número inteiro.");
+            }
+        }
+    }
+
+    public LocalDate lerData(String mensagem) {
+        while (true) {
+            try {
+                System.out.print(mensagem);
+                String dataTexto = scanner.nextLine();
+                return LocalDate.parse(dataTexto, formatadorDeData);
+            } catch (DateTimeParseException e) {
+                System.err.println("Formato de data inválido. Use o formato dd/mm/aaaa.");
+            }
+        }
+    }
+
+    public CategoriaQuarto lerCategoriaQuarto() {
+        while (true) {
+            System.out.println("Escolha a categoria do quarto:");
+            for (CategoriaQuarto cat : CategoriaQuarto.values()) {
+                System.out.println(cat.ordinal() + 1 + ". " + cat.name());
+            }
+            System.out.print("Opção: ");
+            try {
+                int opcao = Integer.parseInt(scanner.nextLine());
+                if (opcao > 0 && opcao <= CategoriaQuarto.values().length) {
+                    return CategoriaQuarto.values()[opcao - 1];
+                } else {
+                    System.err.println("Opção de categoria inválida.");
+                }
+            } catch (NumberFormatException e) {
+                System.err.println("Entrada inválida. Por favor, digite um número.");
+            }
+        }
+    }
+
+    /**
+     * Exibe uma lista de quartos disponíveis para o usuário.
+     * 
+     * @param quartos A lista de quartos a ser exibida.
+     */
+    public void exibirQuartosDisponiveis(List<Quarto> quartos) {
+        if (quartos == null || quartos.isEmpty()) {
+            System.out.println("Nenhum quarto encontrado para os critérios informados.");
+            return;
+        }
+
+        System.out.println("\n--- QUARTOS DISPONÍVEIS ---");
+        System.out.println("---------------------------");
+        for (Quarto quarto : quartos) {
+            System.out.printf("Quarto Nº: %d | Categoria: %s\n", quarto.getNumero(), quarto.getCategoria());
+        }
+        System.out.println("---------------------------");
+    }
+
+    /**
+     * Guia o usuário pelo fluxo inteligente de cadastro de reserva.
+     */
+    public void guiarFluxoDeCadastro() {
+        System.out.println("\n--- CADASTRO DE NOVA RESERVA ---");
+
+    }
+
+    public void exibirMensagemErro(String mensagem) {
+        System.err.println("ERRO: " + mensagem);
+    }
+
+    public void exibirMensagemSucesso(String mensagem) {
+        System.out.println("SUCESSO: " + mensagem);
+    }
+
 }
