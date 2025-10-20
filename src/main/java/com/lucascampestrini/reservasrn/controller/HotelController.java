@@ -27,11 +27,59 @@ public class HotelController {
         this.view = view;
     }
 
-    /**
-     * Inicia o loop principal da aplicação.
-     */
     public void iniciar() {
-        System.out.println("Bem-vindo ao Sistema de Gerenciamento de Reservas!");
-        System.out.println("Sistema iniciado com sucesso. (Lógica do menu a ser implementada).");
+        view.exibirBoasVindas();
+        int opcao;
+        do {
+            view.exibirMenuPrincipal();
+            opcao = view.lerOpcao();
+
+            processarOpcao(opcao);
+
+        } while (opcao != 0);
+
+        view.exibirMensagemDeDespedida();
+        view.fecharScanner(); // Boa prática: fechar o scanner ao final.
     }
+
+    /**
+     * Direciona a opção do usuário para o método de processamento correspondente.
+     * 
+     * @param opcao A opção escolhida pelo usuário.
+     */
+    private void processarOpcao(int opcao) {
+        switch (opcao) {
+            case 1:
+                view.exibirMensagem("\n[Funcionalidade 'Listar Quartos Disponíveis' a ser implementada]");
+                // Futuramente chamará: processarListagemQuartosDisponiveis();
+                break;
+            case 2:
+                view.exibirMensagem("\n[Funcionalidade 'Cadastrar Nova Reserva' a ser implementada]");
+                // Futuramente chamará: processarCadastroReserva();
+                break;
+            case 3:
+                view.exibirMensagem("\n[Funcionalidade 'Cancelar Reserva' a ser implementada]");
+                // Futuramente chamará: processarCancelamentoReserva();
+                break;
+            case 4:
+                view.exibirMensagem("\n[Funcionalidade 'Consultar Reserva' a ser implementada]");
+                // Futuramente chamará: processarConsultaPorCliente();
+                break;
+            case 5:
+                view.exibirMensagem("\n[Funcionalidade 'Listar Todas as Reservas' a ser implementada]");
+                // Futuramente chamará: processarListagemReservasPorCheckin();
+                break;
+            case 6:
+                view.exibirMensagem("\n[Funcionalidade 'Gerar Relatório' a ser implementada]");
+                // Futuramente chamará: processarRelatorioGerencial();
+                break;
+            case 0:
+                // O loop 'do-while' cuidará da saída.
+                break;
+            default:
+                view.exibirMensagem("\nOpção inválida. Por favor, tente novamente.");
+                break;
+        }
+    }
+
 }
