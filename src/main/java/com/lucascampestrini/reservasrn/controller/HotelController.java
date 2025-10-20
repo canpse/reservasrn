@@ -12,6 +12,8 @@ import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.QuartoNaoEncontradoException;
 import com.lucascampestrini.reservasrn.model.exception.ReservaNaoEncontradaException;
+import com.lucascampestrini.reservasrn.model.domain.Relatorio;
+import java.time.LocalDate;
 
 /**
  * Orquestra o fluxo da aplicação, conectando a View (entrada do usuário)
@@ -76,8 +78,7 @@ public class HotelController {
                 processarListagemReservasPorCheckin();
                 break;
             case 6:
-                view.exibirMensagem("\n[Funcionalidade 'Gerar Relatório' a ser implementada]");
-                // Futuramente chamará: processarRelatorioGerencial();
+                processarRelatorioGerencial();
                 break;
             case 0:
                 // O loop 'do-while' cuidará da saída.
@@ -226,6 +227,33 @@ public class HotelController {
             view.exibirListaReservas(reservas, "TODAS AS RESERVAS ATIVAS (ORDENADAS POR CHECK-IN)");
         } catch (Exception e) {
             view.exibirMensagemErro("Ocorreu um erro inesperado durante a listagem.");
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Orquestra o fluxo de geração e exibição do relatório gerencial.
+     */
+    private void processarRelatorioGerencial() {
+        try {
+            System.out.println("\n--- GERAR RELATÓRIO GERENCIAL ---");
+            LocalDate dataInicio = view.lerData("Digite a data de início do período (dd/mm/aaaa): ");
+            LocalDate dataFim = view.lerData("Digite a data de fim do período (dd/mm/aaaa): ");
+
+            // Validação simples de datas
+            if (dataFim.isBefore(dataInicio)) {
+                view.exibirMensagemErro("A data de fim não pode ser anterior à data de início.");
+                return;
+            }
+
+            // Chama o serviço para obter o objeto Relatorio
+            Relatorio relatorio = servico.gerarRelatorioOcupacao(NOME_HOTEL_PADRAO, dataInicio, dataFim);
+
+            // Passa o objeto para a View exibir
+            view.exibirRelatorio(relatorio);
+
+        } catch (Exception e) {
+            view.exibirMensagemErro("Ocorreu um erro inesperado ao gerar o relatório.");
             e.printStackTrace();
         }
     }

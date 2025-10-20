@@ -35,6 +35,7 @@ import java.util.stream.Collectors;
 
 import com.lucascampestrini.reservasrn.model.domain.Hotel;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
+import com.lucascampestrini.reservasrn.model.domain.Relatorio;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
 import com.lucascampestrini.reservasrn.model.exception.HotelNaoEncontradoException;
@@ -204,9 +205,14 @@ public class SistemaGerenciaHotel {
         return reservasEmOrdemDeCheckin;
     }
 
-    public String gerarRelatorioOcupacao(String nomeHotel, java.time.LocalDate dataInicio,
+    public Relatorio gerarRelatorioOcupacao(String nomeHotel, java.time.LocalDate dataInicio,
             java.time.LocalDate dataFim) {
-        throw new UnsupportedOperationException("Método não implementado");
+        if (!hoteis.containsKey(nomeHotel)) {
+            throw new HotelNaoEncontradoException(nomeHotel);
+        }
+        Hotel hotel = hoteis.get(nomeHotel);
+        Relatorio relatorio = new Relatorio(hotel, dataInicio, dataFim);
+        return relatorio;
     }
 
     public boolean verificarAlertaOcupacao(String nomeHotel, double limiteOcupacao) {

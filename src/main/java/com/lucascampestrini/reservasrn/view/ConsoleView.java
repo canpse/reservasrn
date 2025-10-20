@@ -8,6 +8,8 @@ import java.util.Scanner;
 import com.lucascampestrini.reservasrn.model.domain.Quarto;
 import com.lucascampestrini.reservasrn.model.domain.Reserva;
 import com.lucascampestrini.reservasrn.model.enums.CategoriaQuarto;
+import com.lucascampestrini.reservasrn.model.domain.Relatorio;
+import java.util.Map.Entry;
 
 /**
  * Responsável por toda a interação de entrada e saída com o usuário via
@@ -236,6 +238,37 @@ public class ConsoleView {
 
     public void exibirMensagemSucesso(String mensagem) {
         System.out.println("SUCESSO: " + mensagem);
+    }
+
+    /**
+     * Exibe os dados de um objeto Relatorio de forma formatada.
+     * 
+     * @param relatorio O objeto Relatorio a ser exibido.
+     */
+    public void exibirRelatorio(Relatorio relatorio) {
+        System.out.println("\n--- RELATÓRIO GERENCIAL ---");
+        System.out.println("---------------------------");
+
+        System.out.printf("Taxa de Ocupação Média no Período: %.2f%%\n", relatorio.getTaxaOcupacaoMediaPercentual());
+        System.out.println("Total de Cancelamentos (histórico geral): " + relatorio.getTotalCancelamentos());
+
+        Entry<Integer, Long> maisReservado = relatorio.getQuartoMaisReservado();
+        if (maisReservado != null) {
+            System.out.println("Quarto Mais Reservado: Nº " + maisReservado.getKey() + " (" + maisReservado.getValue()
+                    + " reservas)");
+        } else {
+            System.out.println("Quarto Mais Reservado: Nenhuma reserva encontrada no período.");
+        }
+
+        Entry<Integer, Long> menosReservado = relatorio.getQuartoMenosReservado();
+        if (menosReservado != null) {
+            System.out.println("Quarto Menos Reservado: Nº " + menosReservado.getKey() + " ("
+                    + menosReservado.getValue() + " reservas)");
+        } else {
+            System.out.println("Quarto Menos Reservado: Nenhuma reserva encontrada no período.");
+        }
+
+        System.out.println("---------------------------\n");
     }
 
 }
